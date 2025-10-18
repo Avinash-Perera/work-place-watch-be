@@ -1,0 +1,12 @@
+spring:
+  profiles:
+    active: dev
+  reactor:
+    debug-agent:
+      enabled: false
+
+springdoc:
+  default-produces-media-type: application/json
+
+
+

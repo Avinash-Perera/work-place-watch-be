@@ -1,0 +1,45 @@
+-- -- Enable UUID generation (Postgres)
+-- CREATE EXTENSION IF NOT EXISTS pgcrypto;
+--
+-- -- USERS table (matches com.alibou.app.user.User)
+-- CREATE TABLE IF NOT EXISTS "USERS" (
+--                                        "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+--     "FIRST_NAME" TEXT NOT NULL,
+--     "LAST_NAME"  TEXT NOT NULL,
+--     "EMAIL" TEXT NOT NULL UNIQUE,
+--     "PHONE_NUMBER" TEXT NOT NULL UNIQUE,
+--     "PASSWORD" TEXT NOT NULL,
+--     "DATE_OF_BIRTH" DATE,
+--     "IS_ENABLED" BOOLEAN NOT NULL DEFAULT FALSE,
+--     "IS_ACCOUNT_LOCKED" BOOLEAN NOT NULL DEFAULT FALSE,
+--     "IS_CRENDETIAL_EXPIRED" BOOLEAN NOT NULL DEFAULT FALSE,
+--     "IS_EMAIL_VERIFIED" BOOLEAN NOT NULL DEFAULT FALSE,
+--     "PROFILE_PICTURE_URL" TEXT,
+--     "IS_PHONE_VERIFIED" BOOLEAN NOT NULL DEFAULT FALSE,
+--     "CREATED_DATE" TIMESTAMPTZ NOT NULL DEFAULT now(),
+--     "LAST_MODIFIED_DATE" TIMESTAMPTZ NOT NULL DEFAULT now()
+--     );
+--
+-- -- ROLES table (matches com.alibou.app.role.Role extends BaseEntity)
+-- -- We assume BaseEntity provides "id", "CREATED_DATE", "LAST_MODIFIED_DATE".
+-- CREATE TABLE IF NOT EXISTS "ROLES" (
+--                                        "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+--     "NAME" TEXT NOT NULL UNIQUE,
+--     "CREATED_DATE" TIMESTAMPTZ NOT NULL DEFAULT now(),
+--     "LAST_MODIFIED_DATE" TIMESTAMPTZ NOT NULL DEFAULT now()
+--     );
+--
+-- -- Join table (matches @JoinTable name + join columns)
+-- CREATE TABLE IF NOT EXISTS "USERS_ROLES" (
+--                                              "users_id" UUID NOT NULL,
+--                                              "roles_id" UUID NOT NULL,
+--                                              CONSTRAINT "pk_users_roles" PRIMARY KEY ("users_id","roles_id"),
+--     CONSTRAINT "fk_users_roles_user"
+--     FOREIGN KEY ("users_id") REFERENCES "USERS"("id") ON DELETE CASCADE,
+--     CONSTRAINT "fk_users_roles_role"
+--     FOREIGN KEY ("roles_id") REFERENCES "ROLES"("id") ON DELETE CASCADE
+--     );
+--
+-- -- Helpful indexes (besides UNIQUEs)
+-- CREATE INDEX IF NOT EXISTS "idx_users_email" ON "USERS" ("EMAIL");
+-- CREATE INDEX IF NOT EXISTS "idx_users_phone" ON "USERS" ("PHONE_NUMBER");
