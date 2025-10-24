@@ -7,7 +7,6 @@ public interface IncidentService {
     IncidentResponse updateIncident(String id, IncidentRequest request);
     void deleteIncident(String id);
     IncidentResponse getIncidentById(String id);
-    List<IncidentResponse> getAllIncidents();
     List<IncidentResponse> getAllIncidentsFiltered(String type, String severity, String status);
-
+    IncidentResponse updateIncidentStatus(String id, String status);
 }

@@ -5,6 +5,8 @@ import com.rapid_code.inci.user.request.ChangePasswordRequest;
 import com.rapid_code.inci.user.request.ProfileUpdateRequest;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
+import java.util.List;
+
 public interface UserService extends UserDetailsService {
 
     void updateProfileInfo(ProfileUpdateRequest request, String userId);
@@ -16,4 +18,6 @@ public interface UserService extends UserDetailsService {
     void reactivateAccount(String userId);
 
     void deleteAccount(String userId);
+
+    List<UserListResponse> getAllUsers();
 }

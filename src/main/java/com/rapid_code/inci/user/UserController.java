@@ -7,8 +7,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("${app.api.version}/users")
@@ -17,6 +21,11 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService service;
+
+    @GetMapping
+    public ResponseEntity<List<UserListResponse>> getAllUsers() {
+        return ResponseEntity.ok(this.service.getAllUsers());
+    }
 
     @PatchMapping("/me")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
@@ -54,6 +63,14 @@ public class UserController {
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     public void deleteAccount(final Authentication principal) {
         this.service.deleteAccount(getUserId(principal));
+    }
+
+    @PatchMapping("/{id}/disable")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @ResponseStatus(code = HttpStatus.NO_CONTENT)
+    public void disableUser(@PathVariable("id") final String id) {
+        // Admin or privileged users should call this to disable another user's account
+        this.service.deactivateAccount(id);
     }
 
     private String getUserId(final Authentication authentication) {

@@ -51,6 +51,13 @@ public class IncidentController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<IncidentResponse> updateStatus(
+            @PathVariable String id,
+            @RequestBody UpdateStatusRequest request) {
+        return ResponseEntity.ok(incidentService.updateIncidentStatus(id, request.getStatus()));
+    }
+
     // COMMENTS ----------------------------------------------
     @GetMapping("/{id}/comments")
     public ResponseEntity<List<IncidentComment>> listComments(@PathVariable String id) {

@@ -6,6 +6,7 @@ import com.rapid_code.inci.auth.request.AuthenticationRequest;
 import com.rapid_code.inci.auth.request.RefreshRequest;
 import com.rapid_code.inci.auth.request.RegistrationRequest;
 import com.rapid_code.inci.auth.response.AuthenticationResponse;
+import com.rapid_code.inci.auth.response.UserDto;
 import com.rapid_code.inci.exception.BusinessException;
 import com.rapid_code.inci.role.Role;
 import com.rapid_code.inci.role.RoleRepository;
@@ -53,10 +54,18 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         final String token = this.jwtService.generateAccessToken(user.getUsername());
         final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());
         final String tokenType = "Bearer";
+        final UserDto userDto = UserDto.builder()
+                .id(user.getId())
+                .fullName(user.getFullName())
+                .email(user.getEmail())
+                .department(user.getDepartment())
+                .roles(user.getRoles().stream().map(role -> role.getName()).toList())
+                .build();
         return AuthenticationResponse.builder()
                                      .accessToken(token)
                                      .refreshToken(refreshToken)
                                      .tokenType(tokenType)
+                                     .user(userDto)
                                      .build();
     }
 
@@ -87,10 +96,22 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public AuthenticationResponse refreshToken(final RefreshRequest req) {
         final String newAccessToken = this.jwtService.refreshAccessToken(req.getRefreshToken());
         final String tokenType = "Bearer";
+        // Find user by refresh token (extract username, then fetch user)
+        final String username = this.jwtService.extractUsername(req.getRefreshToken());
+        final User user = this.userRepository.findByEmailIgnoreCase(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + username));
+        final UserDto userDto = UserDto.builder()
+                .id(user.getId())
+                .fullName(user.getFullName())
+                .email(user.getEmail())
+                .department(user.getDepartment())
+                .roles(user.getRoles().stream().map(role -> role.getName()).toList())
+                .build();
         return AuthenticationResponse.builder()
                                      .accessToken(newAccessToken)
                                      .refreshToken(req.getRefreshToken())
                                      .tokenType(tokenType)
+                                     .user(userDto)
                                      .build();
     }
 

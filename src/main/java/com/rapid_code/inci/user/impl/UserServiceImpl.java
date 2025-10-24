@@ -7,6 +7,7 @@ import com.rapid_code.inci.user.User;
 import com.rapid_code.inci.user.UserMapper;
 import com.rapid_code.inci.user.UserRepository;
 import com.rapid_code.inci.user.UserService;
+import com.rapid_code.inci.user.UserListResponse;
 import com.rapid_code.inci.user.request.ChangePasswordRequest;
 import com.rapid_code.inci.user.request.ProfileUpdateRequest;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 import static com.rapid_code.inci.exception.ErrorCode.*;
 
@@ -98,5 +101,22 @@ public class UserServiceImpl implements UserService {
         // this method need the rest of the entities
         // the logic is just to schedule a profile for deletion
         // and then a scheduled job will pick up the profiles and delete everything
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserListResponse> getAllUsers() {
+        return this.userRepository.findAll().stream()
+                .map(user -> UserListResponse.builder()
+                        .id(user.getId())
+                        .fullName(user.getFullName())
+                        .email(user.getEmail())
+                        .position(user.getPosition())
+                        .department(user.getDepartment())
+                        .roles(user.getRoles() != null ?
+                                user.getRoles().stream().map(role -> role.getName()).toList() :
+                                List.of())
+                        .build())
+                .toList();
     }
 }

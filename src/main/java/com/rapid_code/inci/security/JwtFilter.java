@@ -33,8 +33,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // ✅ Exclude all public authentication endpoints (no JWT check)
-        if (path.startsWith("/auth")) {
+        // ✅ Only exclude specific public authentication endpoints (no JWT check)
+        // Do not skip /api/v1/auth/me — that must be authenticated
+        if ("/api/v1/auth/login".equals(path)
+                || "/api/v1/auth/register".equals(path)
+                || "/api/v1/auth/refresh".equals(path)) {
             filterChain.doFilter(request, response);
             return;
         }

@@ -1,6 +1,7 @@
 package com.rapid_code.inci.auth.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.rapid_code.inci.auth.response.UserDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,4 +21,6 @@ public class AuthenticationResponse {
     private String refreshToken;
     @JsonProperty("token_type")
     private String tokenType;
+    @JsonProperty("user")
+    private UserDto user;
 }
